@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inventory & Stock Pro — By Rajput Dushyant</title>
+  <style>
+    :root {
+      --primary: #1e40af;
+      --primary-dark: #1e3a8a;
+      --accent: #059669;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff; padding: 14px 16px; display: flex; justify-content: space-between;
+      align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    header h1 { margin: 0; font-size: 18px; }
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+    .badge {
+      background: rgba(255,255,255,0.2); padding: 6px 12px; border-radius: 20px;
+      font-size: 12px; font-weight: 600; border: none; color: #fff; cursor: pointer;
+    }
+    #toastBanner {
+      background: #fef3c7; color: #92400e; border-bottom: 1px solid #f59e0b;
+      padding: 10px 14px; font-size: 13px; font-weight: 700; text-align: center;
+      position: sticky; top: 52px; z-index: 95;
+    }
+    .nav-tabs {
+      display: flex; background: #fff; border-bottom: 1px solid var(--border);
+      overflow-x: auto; position: sticky; top: 52px; z-index: 90;
+    }
+    .nav-tab {
+      flex: 1; padding: 12px 8px; text-align: center; font-size: 13px; font-weight: 600;
+      color: var(--muted); border: none; background: none; cursor: pointer; white-space: nowrap;
+      border-bottom: 3px solid transparent;
+    }
+    .nav-tab.active { color: var(--primary); border-bottom-color: var(--primary); background: #eff6ff; }
+    .container { max-width: 1040px; margin: 16px auto; padding: 0 12px; }
+    .card {
+      background: var(--card); border-radius: 12px; padding: 16px; margin-bottom: 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08); border: 1px solid #e2e8f0;
+    }
+    .card h2 {
+      margin: 0 0 12px; font-size: 16px; color: var(--primary-dark);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 14px; background: #fff;
+    }
+    input:focus { outline: none; border-color: var(--primary); }
+    .btn {
+      padding: 10px 14px; border: none; border-radius: 8px; font-size: 13px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--accent); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+    .btn-sm { padding: 6px 9px; font-size: 12px; }
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .stat-card { background: #eff6ff; padding: 12px; border-radius: 10px; text-align: center; border: 1px solid #bfdbfe; }
+    .stat-card.green { background: #ecfdf5; border-color: #a7f3d0; }
+    .stat-card.amber { background: #fffbeb; border-color: #fde68a; }
+    .stat-val { font-size: 18px; font-weight: 800; color: var(--primary); }
+    .stat-card.green .stat-val { color: var(--accent); }
+    .stat-card.amber .stat-val { color: var(--warning); }
+    .stat-lbl { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+    th, td { padding: 9px 8px; text-align: left; border-bottom: 1px solid #e2e8f0; white-space: nowrap; }
+    th { background: #f8fafc; font-weight: 700; color: var(--muted); }
+    .stock-low { color: var(--danger); font-weight: 700; background: #fef2f2; padding: 2px 7px; border-radius: 4px; }
+    .stock-ok { color: var(--accent); font-weight: 700; }
+    .pill { padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; }
+    .pill-paid { background: #dcfce7; color: #166534; }
+    .pill-trial { background: #dbeafe; color: #1e40af; }
+    .pill-exp { background: #fee2e2; color: #991b1b; }
+    .hidden { display: none !important; }
+    .modal {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.75); display: flex;
+      align-items: center; justify-content: center; padding: 14px; z-index: 999;
+    }
+    .modal-content {
+      background: #fff; border-radius: 14px; max-width: 450px; width: 100%; padding: 18px;
+      max-height: 92vh; overflow-y: auto;
+    }
+    .plan-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .plan-box {
+      border: 2px solid var(--border); border-radius: 10px; padding: 10px 6px; text-align: center;
+      cursor: pointer; background: #fff;
+    }
+    .plan-box.selected { border-color: var(--primary); background: #eff6ff; }
+    .plan-title { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .plan-price { font-size: 17px; font-weight: 800; color: var(--primary-dark); margin: 4px 0; }
+    .plan-sub { font-size: 10px; color: var(--accent); font-weight: 600; }
+    .auth-box { max-width: 430px; margin: 24px auto; }
+    .auth-toggle { display: flex; gap: 8px; margin-bottom: 16px; }
+    .auth-toggle button { flex: 1; }
+    footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 24px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Inventory & Stock Pro</h1>
+    <small id="headerSubText" style="font-size:11px; opacity:0.9;">Please Login or Register</small>
+  </div>
+  <div class="header-actions">
+    <button type="button" class="badge" id="btnTopPlans" onclick="openSubModal()">Pro Plans ⭐</button>
+    <button type="button" class="badge" id="btnTopAdmin" onclick="openAdminScreen()">Admin ⚙️</button>
+    <button type="button" class="badge hidden" id="btnTopLogout" onclick="logoutUser()">Logout</button>
+  </div>
+</header>
+
+<div id="toastBanner" class="hidden"></div>
+
+<!-- SCREEN 1: AUTH (LOGIN / REGISTER) -->
+<div id="screen-auth" class="container">
+  <div class="card auth-box">
+    <div class="auth-toggle">
+      <button type="button" class="btn btn-primary" id="btnTabLogin" onclick="toggleAuthMode('login')">User Login</button>
+      <button type="button" class="btn btn-outline" id="btnTabReg" onclick="toggleAuthMode('register')">New Register</button>
+    </div>
+
+    <div id="loginFormBox">
+      <h2>Login to Your Account</h2>
+      <div style="margin-bottom:10px;">
+        <label>Mobile Number *</label>
+        <input type="tel" id="loginPhone" placeholder="Enter 10-digit mobile number" />
+      </div>
+      <div style="margin-bottom:14px;">
+        <label>Password *</label>
+        <input type="password" id="loginPass" placeholder="Enter your password" />
+      </div>
+      <button type="button" class="btn btn-primary" style="width:100%;" onclick="handleLogin()">Login Now</button>
+    </div>
+
+    <div id="registerFormBox" class="hidden">
+      <h2>Create New Account (3-Day Free Trial)</h2>
+      <div style="margin-bottom:10px;">
+        <label>Business / Your Name *</label>
+        <input type="text" id="regName" placeholder="e.g. Sharma Electronics" />
+      </div>
+      <div style="margin-bottom:10px;">
+        <label>Mobile Number *</label>
+        <input type="tel" id="regPhone" placeholder="Enter 10-digit mobile number" />
+      </div>
+      <div style="margin-bottom:14px;">
+        <label>Create Password *</label>
+        <input type="password" id="regPass" placeholder="Create a password" />
+      </div>
+      <button type="button" class="btn btn-success" style="width:100%;" onclick="handleRegister()">Start 3-Day Free Trial</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 2: MAIN APP -->
+<div id="screen-app" class="hidden">
+  <div class="nav-tabs">
+    <button type="button" class="nav-tab active" id="nav-stock" onclick="switchAppTab('stock')">📦 Inventory & Profit</button>
+    <button type="button" class="nav-tab" id="nav-add" onclick="switchAppTab('add')">➕ Add / Edit Item</button>
+    <button type="button" class="nav-tab" id="nav-sales" onclick="switchAppTab('sales')">💰 Sales Ledger</button>
+    <button type="button" class="nav-tab" id="nav-account" onclick="switchAppTab('account')">👤 Account</button>
+  </div>
+
+  <div class="container">
+    <!-- TAB 1: INVENTORY & PROFIT -->
+    <div id="tab-stock">
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-val" id="statItems">0</div>
+          <div class="stat-lbl">Total Products</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="statUnits">0</div>
+          <div class="stat-lbl">Stock Units Left</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="statStockVal">₹0</div>
+          <div class="stat-lbl">Unsold Stock Value</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-val" id="statTotalSold">₹0</div>
+          <div class="stat-lbl">Total Sales (₹)</div>
+        </div>
+        <div class="stat-card amber">
+          <div class="stat-val" id="statTotalProfit">₹0</div>
+          <div class="stat-lbl">Net Profit Earned (₹)</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Warehouse / Store Stock & Profit</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <input type="text" id="searchBox" placeholder="Search item or HSN..." oninput="renderStock()" style="width:160px; padding:6px 10px; font-size:12px;" />
+            <button type="button" class="btn btn-success btn-sm" onclick="exportStockCsv()">📥 Export CSV</button>
+          </div>
+        </h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Product Name</th>
+                <th>Buy Cost</th>
+                <th>Sell Price</th>
+                <th>In Stock</th>
+                <th>Sold Qty</th>
+                <th>Total Sold (₹)</th>
+                <th>Profit (₹)</th>
+                <th>Quick Buy / Sell</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="stockTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: ADD / EDIT ITEM -->
+    <div id="tab-add" class="hidden">
+      <div class="card">
+        <h2 id="formHeading">Add New Product to Inventory</h2>
+        <input type="hidden" id="editId" />
+        <div class="grid">
+          <div>
+            <label>Product Name *</label>
+            <input type="text" id="pName" placeholder="e.g. LED Bulb 9W" />
+          </div>
+          <div>
+            <label>Category / HSN</label>
+            <input type="text" id="pCat" placeholder="e.g. Electronics / 8539" />
+          </div>
+          <div>
+            <label>Purchase / Buy Price (₹) *</label>
+            <input type="number" id="pCost" placeholder="0.00" step="0.01" />
+          </div>
+          <div>
+            <label>Selling Price (₹) *</label>
+            <input type="number" id="pPrice" placeholder="0.00" step="0.01" />
+          </div>
+          <div>
+            <label>Available Stock Qty *</label>
+            <input type="number" id="pQty" placeholder="0" min="0" />
+          </div>
+        </div>
+        <div style="margin-top:14px; display:flex; gap:8px;">
+          <button type="button" class="btn btn-primary" style="flex:1;" onclick="saveProduct()">💾 Save Product</button>
+          <button type="button" class="btn btn-outline hidden" id="btnCancelEdit" onclick="resetProductForm()">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: SALES LEDGER -->
+    <div id="tab-sales" class="hidden">
+      <div class="card">
+        <h2>
+          <span>Sales & Net Profit History</span>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-success btn-sm" onclick="exportSalesCsv()">📥 Export Sales CSV</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="clearSalesHistory()">Clear History</button>
+          </div>
+        </h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date & Time</th>
+                <th>Product</th>
+                <th>Qty Sold</th>
+                <th>Sale Amount (₹)</th>
+                <th>Profit Earned (₹)</th>
+              </tr>
+            </thead>
+            <tbody id="salesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: ACCOUNT -->
+    <div id="tab-account" class="hidden">
+      <div class="card">
+        <h2>Account & Plan Status</h2>
+        <p style="font-size:14px; margin:6px 0;"><strong>Business / Name:</strong> <span id="accName">-</span></p>
+        <p style="font-size:14px; margin:6px 0;"><strong>Mobile Number:</strong> <span id="accPhone">-</span></p>
+        <p style="font-size:14px; margin:6px 0;"><strong>Active Plan:</strong> <span id="accPlan">-</span></p>
+        <div style="margin-top:14px; display:flex; gap:8px;">
+          <button type="button" class="btn btn-primary" onclick="openSubModal()">Upgrade / Renew Plan</button>
+          <button type="button" class="btn btn-danger" onclick="logoutUser()">Logout</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 3: ADMIN PANEL -->
+<div id="screen-admin" class="container hidden">
+  <div class="card">
+    <h2>
+      <span>Admin Control Panel</span>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeAdminScreen()">← Back</button>
+    </h2>
+
+    <div id="adminLoginBox">
+      <label>Enter Admin Security Password</label>
+      <div style="display:flex; gap:8px; max-width:360px;">
+        <input type="password" id="adminPassInput" placeholder="Enter password" />
+        <button type="button" class="btn btn-primary" onclick="unlockAdmin()">Unlock</button>
+      </div>
+    </div>
+
+    <div id="adminDashboard" class="hidden">
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-val" id="admTotalUsers">0</div>
+          <div class="stat-lbl">Total Users</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-val" id="admPaidUsers">0</div>
+          <div class="stat-lbl">Paid Subscribers</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="admTrialUsers">0</div>
+          <div class="stat-lbl">Free Trial Users</div>
+        </div>
+        <div class="stat-card amber">
+          <div class="stat-val" id="admPendingUtr">0</div>
+          <div class="stat-lbl">Pending UTR</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-val" id="admRevenue">₹0</div>
+          <div class="stat-lbl">Subscription Revenue</div>
+        </div>
+      </div>
+
+      <h3 style="font-size:14px; margin:12px 0 8px; color:var(--primary-dark);">Registered Users & Subscriptions</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>User / Shop</th>
+              <th>Mobile</th>
+              <th>Current Plan</th>
+              <th>Days Left</th>
+              <th>Requested / UTR</th>
+              <th>Admin Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminUsersBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Inventory & Stock Pro — Developed by <strong>Rajput Dushyant</strong> (alltypesmarttool.com)
+</footer>
+
+<!-- SUBSCRIPTION MODAL -->
+<div id="subModal" class="modal hidden">
+  <div class="modal-content">
+    <h2 style="margin-top:0; color:var(--primary-dark);">Upgrade to Pro Plan</h2>
+    <p style="font-size:12px; color:var(--muted); margin-top:-6px;">Select a plan below, scan UPI QR to pay, and enter your 12-digit UTR number.</p>
+
+    <div class="plan-grid">
+      <div class="plan-box selected" id="plan-1m" onclick="selectPlan('1 Month', 299, 30, 'plan-1m')">
+        <div class="plan-title">1 Month</div>
+        <div class="plan-price">₹299</div>
+        <div class="plan-sub">30 Days</div>
+      </div>
+      <div class="plan-box" id="plan-3m" onclick="selectPlan('3 Months', 799, 90, 'plan-3m')">
+        <div class="plan-title">3 Months</div>
+        <div class="plan-price">₹799</div>
+        <div class="plan-sub">Save ₹98</div>
+      </div>
+      <div class="plan-box" id="plan-1y" onclick="selectPlan('1 Year', 2499, 365, 'plan-1y')">
+        <div class="plan-title">1 Year</div>
+        <div class="plan-price">₹2499</div>
+        <div class="plan-sub">Best Value</div>
+      </div>
+    </div>
+
+    <div style="background:#f8fafc; padding:12px; border-radius:10px; text-align:center; border:1px solid var(--border); margin-bottom:12px;">
+      <div style="font-weight:700; font-size:13px; margin-bottom:6px;">Scan QR to Pay <span id="qrAmtText" style="color:var(--accent);">₹299</span></div>
+      <img id="qrImg" src="" alt="UPI QR" style="width:155px; height:155px; border-radius:8px; border:1px solid #cbd5e1; background:#fff; padding:4px;" />
+      <div style="font-size:13px; color:var(--primary); font-weight:700; margin-top:6px;">UPI ID: dkraj7146@okaxis</div>
+    </div>
+
+    <label>Enter 12-Digit UTR / Transaction ID *</label>
+    <input type="text" id="utrInput" placeholder="e.g. 432198765432" />
+    <div style="display:flex; gap:8px; margin-top:12px;">
+      <button type="button" class="btn btn-success" style="flex:1;" onclick="submitUtr()">Submit UTR</button>
+      <button type="button" class="btn btn-outline" id="btnCloseSub" onclick="closeSubModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  var ADMIN_KEY = 'admin123';
+  var UPI_ID = 'dkraj7146@okaxis';
+  var memStore = {};
+  var toastTimer = null;
+
+  function showMsg(msg) {
+    var el = document.getElementById('toastBanner');
+    el.innerText = msg;
+    el.classList.remove('hidden');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function() {
+      el.classList.add('hidden');
+    }, 3500);
+  }
+
+  function getStore(key, fallback) {
+    try {
+      var val = window.localStorage.getItem(key);
+      return val ? JSON.parse(val) : fallback;
+    } catch (e) {
+      return memStore[key] !== undefined ? memStore[key] : fallback;
+    }
+  }
+
+  function setStore(key, val) {
+    memStore[key] = val;
+    try {
+      window.localStorage.setItem(key, JSON.stringify(val));
+    } catch (e) {}
+  }
+
+  var users = getStore('inv17_users', []);
+  var currentUserId = getStore('inv17_cur_uid', null);
+  var selectedPlan = { name: '1 Month', amt: 299, days: 30 };
+
+  function getCurrentUser() {
+    if (!currentUserId) return null;
+    for (var i = 0; i < users.length; i++) {
+      if (users[i].id === currentUserId) return users[i];
+    }
+    return null;
+  }
+
+  function getUserDataKey(suffix) {
+    return 'inv17_' + (currentUserId || 'guest') + '_' + suffix;
+  }
+
+  function loadUserItems() {
+    return getStore(getUserDataKey('items'), []);
+  }
+
+  function saveUserItems(arr) {
+    setStore(getUserDataKey('items'), arr);
+  }
+
+  function loadUserSales() {
+    return getStore(getUserDataKey('sales'), []);
+  }
+
+  function saveUserSales(arr) {
+    setStore(getUserDataKey('sales'), arr);
+  }
+
+  function toggleAuthMode(mode) {
+    if (mode === 'login') {
+      document.getElementById('loginFormBox').classList.remove('hidden');
+      document.getElementById('registerFormBox').classList.add('hidden');
+      document.getElementById('btnTabLogin').className = 'btn btn-primary';
+      document.getElementById('btnTabReg').className = 'btn btn-outline';
+    } else {
+      document.getElementById('loginFormBox').classList.add('hidden');
+      document.getElementById('registerFormBox').classList.remove('hidden');
+      document.getElementById('btnTabLogin').className = 'btn btn-outline';
+      document.getElementById('btnTabReg').className = 'btn btn-primary';
+    }
+  }
+
+  function handleRegister() {
+    var name = document.getElementById('regName').value.trim();
+    var phone = document.getElementById('regPhone').value.trim();
+    var pass = document.getElementById('regPass').value.trim();
+
+    if (!name || phone.length < 10 || !pass) {
+      showMsg('Please enter Name, 10-digit Mobile Number, and Password.');
+      return;
+    }
+
+    for (var i = 0; i < users.length; i++) {
+      if (users[i].phone === phone) {
+        showMsg('This mobile number is already registered. Please Login.');
+        toggleAuthMode('login');
+        document.getElementById('loginPhone').value = phone;
+        return;
+      }
+    }
+
+    var newUser = {
+      id: 'USR-' + Date.now(),
+      name: name,
+      phone: phone,
+      pass: pass,
+      plan: '3-Day Free Trial',
+      isPaid: false,
+      paidAmt: 0,
+      expiry: Date.now() + (3 * 86400000),
+      reqPlan: '',
+      reqAmt: 0,
+      reqDays: 0,
+      utr: ''
+    };
+
+    users.push(newUser);
+    currentUserId = newUser.id;
+    setStore('inv17_users', users);
+    setStore('inv17_cur_uid', currentUserId);
+    showMsg('Account created! 3-Day Free Trial activated.');
+    initScreen();
+  }
+
+  function handleLogin() {
+    var phone = document.getElementById('loginPhone').value.trim();
+    var pass = document.getElementById('loginPass').value.trim();
+
+    if (!phone || !pass) {
+      showMsg('Please enter Mobile Number and Password.');
+      return;
+    }
+
+    for (var i = 0; i < users.length; i++) {
+      if (users[i].phone === phone && users[i].pass === pass) {
+        currentUserId = users[i].id;
+        setStore('inv17_cur_uid', currentUserId);
+        showMsg('Welcome back, ' + users[i].name + '!');
+        initScreen();
+        return;
+      }
+    }
+
+    showMsg('Invalid Mobile Number or Password. Please Register first if new.');
+  }
+
+  function logoutUser() {
+    currentUserId = null;
+    setStore('inv17_cur_uid', null);
+    document.getElementById('subModal').classList.add('hidden');
+    showMsg('Logged out successfully.');
+    initScreen();
+  }
+
+  function initScreen() {
+    var u = getCurrentUser();
+    document.getElementById('screen-admin').classList.add('hidden');
+
+    if (!u) {
+      document.getElementById('screen-auth').classList.remove('hidden');
+      document.getElementById('screen-app').classList.add('hidden');
+      document.getElementById('btnTopLogout').classList.add('hidden');
+      document.getElementById('headerSubText').innerText = 'Please Login or Register';
+      return;
+    }
+
+    document.getElementById('screen-auth').classList.add('hidden');
+    document.getElementById('screen-app').classList.remove('hidden');
+    document.getElementById('btnTopLogout').classList.remove('hidden');
+
+    var left = Math.ceil((u.expiry - Date.now()) / 86400000);
+    document.getElementById('accName').innerText = u.name;
+    document.getElementById('accPhone').innerText = u.phone;
+
+    if (u.expiry <= Date.now()) {
+      document.getElementById('headerSubText').innerText = 'PLAN EXPIRED ❌';
+      document.getElementById('accPlan').innerText = 'Expired';
+      document.getElementById('btnCloseSub').classList.add('hidden');
+      document.getElementById('subModal').classList.remove('hidden');
+    } else {
+      document.getElementById('headerSubText').innerText = u.name + ' | ' + u.plan + ' (' + left + 'd left)';
+      document.getElementById('accPlan').innerText = u.plan + ' (' + left + ' days left)';
+      document.getElementById('btnCloseSub').classList.remove('hidden');
+    }
+
+    renderStock();
+    renderSales();
+  }
+
+  function switchAppTab(tabName) {
+    var tabs = ['stock', 'add', 'sales', 'account'];
+    for (var i = 0; i < tabs.length; i++) {
+      document.getElementById('tab-' + tabs[i]).classList.add('hidden');
+      document.getElementById('nav-' + tabs[i]).classList.remove('active');
+    }
+    document.getElementById('tab-' + tabName).classList.remove('hidden');
+    document.getElementById('nav-' + tabName).classList.add('active');
+  }
+
+  function selectPlan(name, amt, days, elId) {
+    selectedPlan = { name: name, amt: amt, days: days };
+    var boxes = document.querySelectorAll('.plan-box');
+    for (var i = 0; i < boxes.length; i++) {
+      boxes[i].classList.remove('selected');
+    }
+    document.getElementById(elId).classList.add('selected');
+    document.getElementById('qrAmtText').innerText = '₹' + amt;
+    var uri = 'upi://pay?pa=' + UPI_ID + '&pn=' + encodeURIComponent('Rajput Dushyant') + '&am=' + amt + '&cu=INR&tn=' + encodeURIComponent(name);
+    document.getElementById('qrImg').src = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(uri);
+  }
+
+  function openSubModal() {
+    document.getElementById('subModal').classList.remove('hidden');
+  }
+
+  function closeSubModal() {
+    var u = getCurrentUser();
+    if (u && u.expiry <= Date.now()) {
+      showMsg('Your trial has expired. Please upgrade to continue.');
+      return;
+    }
+    document.getElementById('subModal').classList.add('hidden');
+  }
+
+  function submitUtr() {
+    var u = getCurrentUser();
+    if (!u) {
+      showMsg('Please Login or Register first before submitting UTR.');
+      document.getElementById('subModal').classList.add('hidden');
+      return;
+    }
+    var utr = document.getElementById('utrInput').value.trim();
+    if (utr.length < 6) {
+      showMsg('Please enter a valid 12-digit UTR number.');
+      return;
+    }
+    u.utr = utr;
+    u.reqPlan = selectedPlan.name + ' (₹' + selectedPlan.amt + ')';
+    u.reqAmt = selectedPlan.amt;
+    u.reqDays = selectedPlan.days;
+    setStore('inv17_users', users);
+    document.getElementById('utrInput').value = '';
+    showMsg('UTR submitted! Admin will activate your plan shortly.');
+  }
+
+  function saveProduct() {
+    var id = document.getElementById('editId').value;
+    var name = document.getElementById('pName').value.trim();
+    var cat = document.getElementById('pCat').value.trim() || 'General';
+    var cost = parseFloat(document.getElementById('pCost').value);
+    var price = parseFloat(document.getElementById('pPrice').value);
+    var qty = parseInt(document.getElementById('pQty').value, 10);
+
+    if (!name || isNaN(cost) || isNaN(price) || isNaN(qty)) {
+      showMsg('Please fill Product Name, Buy Price, Selling Price, and Stock Qty.');
+      return;
+    }
+
+    var items = loadUserItems();
+    if (id) {
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].id === id) {
+          items[i].name = name;
+          items[i].cat = cat;
+          items[i].cost = cost;
+          items[i].price = price;
+          items[i].qty = qty;
+          break;
+        }
+      }
+      showMsg('Product updated successfully!');
+    } else {
+      items.push({
+        id: 'ITM-' + Date.now(),
+        name: name,
+        cat: cat,
+        cost: cost,
+        price: price,
+        qty: qty,
+        soldQty: 0,
+        soldRev: 0,
+        profit: 0
+      });
+      showMsg('Product added to inventory!');
+    }
+
+    saveUserItems(items);
+    resetProductForm();
+    renderStock();
+    switchAppTab('stock');
+  }
+
+  function resetProductForm() {
+    document.getElementById('editId').value = '';
+    document.getElementById('pName').value = '';
+    document.getElementById('pCat').value = '';
+    document.getElementById('pCost').value = '';
+    document.getElementById('pPrice').value = '';
+    document.getElementById('pQty').value = '';
+    document.getElementById('formHeading').innerText = 'Add New Product to Inventory';
+    document.getElementById('btnCancelEdit').classList.add('hidden');
+  }
+
+  function renderStock() {
+    var items = loadUserItems();
+    var q = (document.getElementById('searchBox').value || '').toLowerCase();
+    var tbody = document.getElementById('stockTableBody');
+    var html = '';
+
+    var totalUnits = 0, unsoldVal = 0, totalSoldAmt = 0, totalProfitAmt = 0;
+
+    for (var i = 0; i < items.length; i++) {
+      var item = items[i];
+      var soldQty = item.soldQty || 0;
+      var soldRev = item.soldRev || 0;
+      var profit = item.profit || 0;
+
+      totalUnits += item.qty;
+      unsoldVal += (item.qty * item.cost);
+      totalSoldAmt += soldRev;
+      totalProfitAmt += profit;
+
+      if (q && item.name.toLowerCase().indexOf(q) === -1 && (item.cat || '').toLowerCase().indexOf(q) === -1) {
+        continue;
+      }
+
+      var stockCls = item.qty < 5 ? 'stock-low' : 'stock-ok';
+      var profColor = profit >= 0 ? 'var(--accent)' : 'var(--danger)';
+
+      html += '<tr>' +
+        '<td><strong>' + item.name + '</strong><br><small style="color:var(--muted);">' + (item.cat || '-') + '</small></td>' +
+        '<td>₹' + item.cost.toFixed(2) + '</td>' +
+        '<td>₹' + item.price.toFixed(2) + '</td>' +
+        '<td><span class="' + stockCls + '">' + item.qty + '</span></td>' +
+        '<td>' + soldQty + '</td>' +
+        '<td style="font-weight:700; color:var(--primary);">₹' + soldRev.toFixed(2) + '</td>' +
+        '<td style="font-weight:700; color:' + profColor + ';">₹' + profit.toFixed(2) + '</td>' +
+        '<td>' +
+          '<button type="button" class="btn btn-success btn-sm" onclick="buyOne('' + item.id + '')">+Buy</button> ' +
+          '<button type="button" class="btn btn-warning btn-sm" onclick="sellOne('' + item.id + '')">-Sell</button>' +
+        '</td>' +
+        '<td>' +
+          '<button type="button" class="btn btn-outline btn-sm" onclick="editItem('' + item.id + '')">✏️</button> ' +
+          '<button type="button" class="btn btn-danger btn-sm" onclick="deleteItem('' + item.id + '')">🗑️</button>' +
+        '</td>' +
+      '</tr>';
+    }
+
+    tbody.innerHTML = html || '<tr><td colspan="9" style="text-align:center; color:var(--muted);">No products found. Click "Add / Edit Item" to add stock.</td></tr>';
+
+    document.getElementById('statItems').innerText = items.length;
+    document.getElementById('statUnits').innerText = totalUnits;
+    document.getElementById('statStockVal').innerText = '₹' + unsoldVal.toFixed(0);
+    document.getElementById('statTotalSold').innerText = '₹' + totalSoldAmt.toFixed(0);
+    document.getElementById('statTotalProfit').innerText = '₹' + totalProfitAmt.toFixed(0);
+  }
+
+  function buyOne(id) {
+    var items = loadUserItems();
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].id === id) {
+        items[i].qty += 1;
+        break;
+      }
+    }
+    saveUserItems(items);
+    renderStock();
+    showMsg('+1 Stock added!');
+  }
+
+  function sellOne(id) {
+    var items = loadUserItems();
+    var sales = loadUserSales();
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].id === id) {
+        if (items[i].qty <= 0) {
+          showMsg('Out of stock! Add stock before selling.');
+          return;
+        }
+        items[i].qty -= 1;
+        items[i].soldQty = (items[i].soldQty || 0) + 1;
+        items[i].soldRev = (items[i].soldRev || 0) + items[i].price;
+        var unitProfit = items[i].price - items[i].cost;
+        items[i].profit = (items[i].profit || 0) + unitProfit;
+
+        sales.unshift({
+          time: new Date().toLocaleString(),
+          name: items[i].name,
+          qty: 1,
+          amount: items[i].price,
+          profit: unitProfit
+        });
+        break;
+      }
+    }
+    saveUserItems(items);
+    saveUserSales(sales);
+    renderStock();
+    renderSales();
+    showMsg('1 Unit Sold! Sales & Profit updated.');
+  }
+
+  function editItem(id) {
+    var items = loadUserItems();
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].id === id) {
+        document.getElementById('editId').value = items[i].id;
+        document.getElementById('pName').value = items[i].name;
+        document.getElementById('pCat').value = items[i].cat;
+        document.getElementById('pCost').value = items[i].cost;
+        document.getElementById('pPrice').value = items[i].price;
+        document.getElementById('pQty').value = items[i].qty;
+        document.getElementById('formHeading').innerText = 'Edit Product Details';
+        document.getElementById('btnCancelEdit').classList.remove('hidden');
+        switchAppTab('add');
+        break;
+      }
+    }
+  }
+
+  function deleteItem(id) {
+    var items = loadUserItems();
+    var filtered = [];
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].id !== id) filtered.push(items[i]);
+    }
+    saveUserItems(filtered);
+    renderStock();
+    showMsg('Product deleted.');
+  }
+
+  function renderSales() {
+    var sales = loadUserSales();
+    var tbody = document.getElementById('salesTableBody');
+    var html = '';
+    for (var i = 0; i < sales.length; i++) {
+      var s = sales[i];
+      html += '<tr>' +
+        '<td>' + s.time + '</td>' +
+        '<td><strong>' + s.name + '</strong></td>' +
+        '<td>' + s.qty + '</td>' +
+        '<td style="font-weight:700; color:var(--primary);">₹' + s.amount.toFixed(2) + '</td>' +
+        '<td style="font-weight:700; color:var(--accent);">₹' + s.profit.toFixed(2) + '</td>' +
+      '</tr>';
+    }
+    tbody.innerHTML = html || '<tr><td colspan="5" style="text-align:center; color:var(--muted);">No sales recorded yet. Click "-Sell" on any product to record a sale.</td></tr>';
+  }
+
+  function clearSalesHistory() {
+    saveUserSales([]);
+    renderSales();
+    showMsg('Sales history cleared.');
+  }
+
+  function exportStockCsv() {
+    var items = loadUserItems();
+    if (!items.length) {
+      showMsg('No products to export.');
+      return;
+    }
+    var csv = 'Product,Category,Buy Cost,Sell Price,In Stock,Sold Qty,Total Sold,Net Profit
+';
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      csv += '"' + it.name + '","' + it.cat + '",' + it.cost + ',' + it.price + ',' + it.qty + ',' + (it.soldQty || 0) + ',' + (it.soldRev || 0) + ',' + (it.profit || 0) + '
+';
+    }
+    downloadFile(csv, 'inventory-profit-report.csv');
+  }
+
+  function exportSalesCsv() {
+    var sales = loadUserSales();
+    if (!sales.length) {
+      showMsg('No sales history to export.');
+      return;
+    }
+    var csv = 'Date Time,Product,Qty Sold,Sale Amount,Net Profit
+';
+    for (var i = 0; i < sales.length; i++) {
+      var s = sales[i];
+      csv += '"' + s.time + '","' + s.name + '",' + s.qty + ',' + s.amount + ',' + s.profit + '
+';
+    }
+    downloadFile(csv, 'sales-profit-ledger.csv');
+  }
+
+  function downloadFile(content, filename) {
+    var blob = new Blob([content], { type: 'text/csv' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+  }
+
+  function openAdminScreen() {
+    document.getElementById('screen-auth').classList.add('hidden');
+    document.getElementById('screen-app').classList.add('hidden');
+    document.getElementById('screen-admin').classList.remove('hidden');
+    renderAdmin();
+  }
+
+  function closeAdminScreen() {
+    document.getElementById('screen-admin').classList.add('hidden');
+    initScreen();
+  }
+
+  function unlockAdmin() {
+    var pass = document.getElementById('adminPassInput').value;
+    if (pass === ADMIN_KEY) {
+      document.getElementById('adminLoginBox').classList.add('hidden');
+      document.getElementById('adminDashboard').classList.remove('hidden');
+      renderAdmin();
+      showMsg('Admin Panel Unlocked!');
+    } else {
+      showMsg('Invalid Admin Password');
+    }
+  }
+
+  function renderAdmin() {
+    var paidCount = 0, trialCount = 0, pendingCount = 0, revenue = 0;
+    var tbody = document.getElementById('adminUsersBody');
+    var html = '';
+
+    for (var i = 0; i < users.length; i++) {
+      var u = users[i];
+      var left = Math.max(0, Math.ceil((u.expiry - Date.now()) / 86400000));
+      if (u.isPaid && left > 0) paidCount++;
+      else if (left > 0) trialCount++;
+      if (u.utr) pendingCount++;
+      revenue += (u.paidAmt || 0);
+
+      var pillClass = left <= 0 ? 'pill-exp' : (u.isPaid ? 'pill-paid' : 'pill-trial');
+      html += '<tr>' +
+        '<td><strong>' + u.name + '</strong></td>' +
+        '<td>' + u.phone + '</td>' +
+        '<td><span class="pill ' + pillClass + '">' + u.plan + '</span></td>' +
+        '<td>' + left + ' Days</td>' +
+        '<td>' + (u.utr ? '<strong>' + u.reqPlan + '</strong><br><small>UTR: ' + u.utr + '</small>' : '-') + '</td>' +
+        '<td>' +
+          (u.utr ? '<button type="button" class="btn btn-success btn-sm" onclick="adminApprove('' + u.id + '')">Approve</button> ' : '') +
+          '<button type="button" class="btn btn-primary btn-sm" onclick="adminAdd30('' + u.id + '')">+30d</button> ' +
+          '<button type="button" class="btn btn-danger btn-sm" onclick="adminLock('' + u.id + '')">Lock</button>' +
+        '</td>' +
+      '</tr>';
+    }
+
+    tbody.innerHTML = html || '<tr><td colspan="6" style="text-align:center; color:var(--muted);">No users registered yet.</td></tr>';
+    document.getElementById('admTotalUsers').innerText = users.length;
+    document.getElementById('admPaidUsers').innerText = paidCount;
+    document.getElementById('admTrialUsers').innerText = trialCount;
+    document.getElementById('admPendingUtr').innerText = pendingCount;
+    document.getElementById('admRevenue').innerText = '₹' + revenue;
+  }
+
+  function adminApprove(uid) {
+    for (var i = 0; i < users.length; i++) {
+      if (users[i].id === uid) {
+        users[i].plan = users[i].reqPlan || 'Pro Plan';
+        users[i].isPaid = true;
+        users[i].paidAmt = (users[i].paidAmt || 0) + (users[i].reqAmt || 299);
+        users[i].expiry = Math.max(Date.now(), users[i].expiry) + ((users[i].reqDays || 30) * 86400000);
+        users[i].utr = '';
+        users[i].reqPlan = '';
+        break;
+      }
+    }
+    setStore('inv17_users', users);
+    renderAdmin();
+    showMsg('Subscription Approved!');
+  }
+
+  function adminAdd30(uid) {
+    for (var i = 0; i < users.length; i++) {
+      if (users[i].id === uid) {
+        users[i].plan = '1 Month Pro';
+        users[i].isPaid = true;
+        users[i].expiry = Math.max(Date.now(), users[i].expiry) + (30 * 86400000);
+        break;
+      }
+    }
+    setStore('inv17_users', users);
+    renderAdmin();
+    showMsg('+30 Days added!');
+  }
+
+  function adminLock(uid) {
+    for (var i = 0; i < users.length; i++) {
+      if (users[i].id === uid) {
+        users[i].plan = 'Expired / Locked';
+        users[i].expiry = Date.now() - 1000;
+        break;
+      }
+    }
+    setStore('inv17_users', users);
+    renderAdmin();
+    showMsg('User locked.');
+  }
+
+  selectPlan('1 Month', 299, 30, 'plan-1m');
+  initScreen();
+</script>
+</body>
+</html>
